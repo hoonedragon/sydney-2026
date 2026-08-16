@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>202608 雪梨馬拉松 · 行程 / 地圖 / 費用</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0C1E2E; --ink2:#16344B; --paper:#E9EEF0; --card:#FFFFFF;
+  --hivis:#D8F14A; --coral:#F0552B; --sea:#1E7A8C; --mute:#6E8496;
+  --line:rgba(12,30,46,.14);
+  --disp:'Archivo','Helvetica Neue',Arial,sans-serif;
+  --body:'Archivo',-apple-system,BlinkMacSystemFont,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.62;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;font-family:var(--disp);font-weight:900;letter-spacing:-.02em}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.eyebrow{font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;padding:52px 0 0;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:repeating-linear-gradient(90deg,var(--hivis) 0 28px,transparent 28px 56px)}
+.hero .eyebrow{color:var(--hivis)}
+.hero h1{font-size:clamp(42px,10.2vw,116px);line-height:.86;letter-spacing:-.045em;text-transform:uppercase;margin:14px 0 0}
+.hero h1 em{font-style:normal;display:block;color:var(--hivis)}
+.hero .sub{margin-top:18px;font-size:15px;color:#9FB4C4;max-width:46ch}
+.metaRow{display:flex;flex-wrap:wrap;gap:32px;margin-top:34px;padding:24px 0 40px;border-top:1px solid rgba(255,255,255,.16)}
+.metaRow .k{font-family:var(--disp);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7D95A8}
+.metaRow .v{font-family:var(--disp);font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.count{font-family:var(--disp);font-size:clamp(28px,6.4vw,42px);font-weight:900;color:var(--hivis);letter-spacing:-.03em;line-height:1.05;margin-top:2px;font-variant-numeric:tabular-nums}
+.count small{font-size:.42em;font-weight:700;letter-spacing:.1em;color:#7D95A8;margin-left:3px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:900;background:rgba(233,238,240,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;align-items:center;height:56px}
+nav a{font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:.05em;text-decoration:none;padding:8px 14px;border-radius:100px}
+nav a:hover{background:rgba(12,30,46,.07)}
+nav .tag{margin-left:auto;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-family:var(--disp);font-weight:700}
+
+section{padding:54px 0 10px}
+.secHead{display:flex;align-items:baseline;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.secHead h2{font-size:clamp(26px,4vw,38px)}
+.secHead p{margin:0;color:var(--mute);font-size:13px}
+
+/* day rail */
+.rail{display:flex;overflow-x:auto;border-bottom:2px solid var(--line);margin-bottom:24px}
+.rail button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 15px 12px;cursor:pointer;text-align:left;color:var(--mute);font-family:var(--body);transition:.16s}
+.rail button .d{font-family:var(--disp);font-size:10.5px;font-weight:800;letter-spacing:.16em;display:block}
+.rail button .dt{font-family:var(--disp);font-size:19px;font-weight:800;letter-spacing:-.02em;display:block;line-height:1.2}
+.rail button:hover{color:var(--ink)}
+.rail button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--coral)}
+
+.dayHead{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.dayNum{font-family:var(--disp);font-size:clamp(44px,8.6vw,80px);font-weight:900;line-height:.8;letter-spacing:-.05em;color:var(--coral)}
+.dayHead h3{font-size:clamp(20px,3.4vw,30px);line-height:1.22}
+.dayHead .sm{color:var(--mute);font-size:13px;margin-top:6px}
+.stay{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;font-family:var(--disp);font-weight:700;font-size:12px;letter-spacing:.04em;padding:5px 12px;border-radius:100px;margin-top:8px}
+
+.slots{display:grid;gap:14px}
+.slot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px;display:grid;grid-template-columns:76px 1fr;gap:18px}
+.slot .when b{font-family:var(--disp);font-size:21px;font-weight:900;letter-spacing:-.02em;color:var(--sea)}
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps:before{content:"";position:absolute;left:5px;top:9px;bottom:9px;width:1px;background:var(--line)}
+.steps li{position:relative;padding:2px 0 2px 24px;margin-bottom:7px}
+.steps li:before{content:"";position:absolute;left:2px;top:11px;width:7px;height:7px;border-radius:50%;background:var(--line)}
+.steps li.isPin:before{background:var(--coral)}
+.steps li:last-child{margin-bottom:0}
+.pin{background:none;border:0;padding:0;font:inherit;color:var(--ink);font-weight:600;cursor:pointer;border-bottom:2px solid var(--hivis);text-align:left}
+.pin:hover{border-bottom-color:var(--coral)}
+.note{color:var(--mute);font-size:13.5px}
+.empty{background:var(--card);border:1px dashed rgba(12,30,46,.28);border-radius:14px;padding:28px;color:var(--mute)}
+
+/* info cards */
+.infoGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}
+.info{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.info h4{font-size:16px;margin-bottom:4px}
+.info .eyebrow{margin-bottom:10px;display:block}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:10px 0 0;font-size:13.5px}
+.info dt{color:var(--mute);white-space:nowrap}
+.info dd{margin:0}
+.info ul{margin:10px 0 0;padding-left:18px;font-size:13.5px;color:var(--mute)}
+.info .hl{background:var(--hivis);padding:1px 6px;border-radius:4px;font-weight:600;color:var(--ink)}
+
+/* map */
+.mapGrid{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start}
+#map{height:560px;border-radius:14px;border:1px solid var(--line);background:var(--card);z-index:1}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{font-family:var(--disp);font-size:12px;font-weight:700;padding:6px 13px;border-radius:100px;border:1px solid var(--line);background:var(--card);cursor:pointer;transition:.15s}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.spotList{max-height:560px;overflow:auto;display:grid;gap:8px;padding-right:4px}
+.spotCard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;transition:.15s}
+.spotCard:hover{border-color:var(--ink);transform:translateY(-1px)}
+.spotCard .nm{font-weight:600;display:flex;gap:8px;align-items:center}
+.spotCard .nt{color:var(--mute);font-size:12.5px;margin-top:3px;line-height:1.45}
+.dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:12.5px;color:var(--mute)}
+.legend span{display:flex;align-items:center;gap:6px}
+.mk{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px rgba(12,30,46,.35);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--disp);font-size:11px;font-weight:800}
+.mk.approx{border-style:dashed}
+.leaflet-popup-content{font-family:var(--body);margin:12px 14px;line-height:1.55}
+.leaflet-popup-content b{font-family:var(--disp);font-size:15px}
+.leaflet-popup-content a{color:var(--sea)}
+
+/* members */
+.members{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.mem{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:100px;padding:4px 6px 4px 12px}
+.mem input{font:inherit;font-weight:600;border:0;background:transparent;width:80px;padding:2px 0}
+.mem button{background:none;border:0;color:var(--mute);cursor:pointer;font-size:15px;line-height:1;padding:2px 6px;border-radius:50%}
+.mem button:hover{color:var(--coral)}
+.ghost{font-family:var(--disp);font-weight:700;font-size:13px;padding:8px 15px;border-radius:100px;border:1px solid var(--ink);background:none;cursor:pointer}
+.ghost:hover{background:var(--ink);color:#fff}
+
+/* expenses */
+.exp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.exp .r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.exp .r1 .item{flex:1 1 240px;font:inherit;font-weight:600;border:1px solid transparent;background:transparent;padding:7px 9px;border-radius:8px;min-width:0}
+.exp .r1 .item:hover,.exp input:hover,.exp select:hover{border-color:var(--line)}
+.exp select,.exp input{font:inherit;border:1px solid transparent;background:transparent;padding:7px 9px;border-radius:8px}
+.exp .amt{width:110px;text-align:right;font-family:var(--disp);font-weight:700;font-variant-numeric:tabular-nums}
+.exp .cur{width:76px;font-family:var(--disp);font-weight:700;font-size:13px;color:var(--mute)}
+.exp .del{background:none;border:0;color:var(--mute);cursor:pointer;font-size:18px;padding:4px 8px;border-radius:8px}
+.exp .del:hover{color:var(--coral);background:rgba(240,85,43,.1)}
+.exp .r2{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.lbl{font-family:var(--disp);font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.split{display:flex;gap:5px;flex-wrap:wrap}
+.sp{font-family:var(--disp);font-size:12px;font-weight:700;padding:5px 11px;border-radius:100px;border:1px solid var(--line);background:none;cursor:pointer}
+.sp[aria-pressed="true"]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.exp .memo{width:100%;font-size:13px;color:var(--mute);margin-top:6px;border:1px solid transparent;background:transparent;padding:6px 9px;border-radius:8px;font-family:inherit}
+.exp .twd{font-family:var(--disp);font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.feeBar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-bottom:18px}
+.field{display:grid;gap:4px}
+.field label{font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.field input{font:inherit;font-family:var(--disp);font-weight:600;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--card);width:120px}
+
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 18px}
+.tot{background:var(--ink);color:#fff;border-radius:14px;padding:18px 20px}
+.tot .k{font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#7D95A8}
+.tot .v{font-family:var(--disp);font-size:clamp(22px,3.4vw,31px);font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px}
+.tot.hi .v{color:var(--hivis)}
+.tot .sm{font-size:12.5px;color:#9FB4C4;margin-top:2px}
+
+table.per{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table.per th{font-family:var(--disp);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:right;padding:13px 14px;border-bottom:1px solid var(--line)}
+table.per th:first-child{text-align:left}
+table.per td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--disp);font-weight:600;font-variant-numeric:tabular-nums}
+table.per td:first-child{text-align:left;font-family:var(--body)}
+table.per tr:last-child td{border-bottom:0}
+.pos{color:var(--sea)} .neg{color:var(--coral)}
+.settle{margin-top:16px;display:grid;gap:7px}
+.settle div{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--coral);border-radius:10px;padding:10px 14px;font-size:14px}
+.saveNote{font-size:12.5px;color:var(--mute);margin-top:14px}
+.backup{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.ghost.primary{background:var(--ink);color:#fff}
+.ghost.primary:hover{background:var(--ink2)}
+.urlLen{font-family:var(--disp);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.banner{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--sea);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:13.5px}
+.banner b{font-family:var(--disp)}
+.banner.warn{border-left-color:var(--coral)}
+.cloudBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 16px;margin-bottom:16px;font-size:13.5px}
+.cloudBar #cloudState{color:var(--mute);flex:1 1 auto;min-width:180px}
+.cloudBar #cloudState.on{color:var(--sea);font-weight:600}
+.cloudBar .ghost{padding:6px 13px;font-size:12px}
+
+footer{margin-top:56px;background:var(--ink);color:#7D95A8;padding:28px 0;font-size:12.5px}
+footer b{color:#fff;font-family:var(--disp)}
+
+@media (max-width:900px){
+  .mapGrid,.infoGrid{grid-template-columns:1fr}
+  #map{height:400px}
+  .spotList{max-height:none}
+  .totals{grid-template-columns:1fr}
+  .slot{grid-template-columns:1fr;gap:8px}
+  .metaRow{gap:22px}
+  .exp .amt{width:96px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">2026.08.25 – 09.05 · Taipei → Sydney → Melbourne → Taipei</div>
+    <h1>Sydney<em>Marathon</em></h1>
+    <p class="sub">十二天的行程、每個要去的點、還有一筆一筆算得清楚的錢。開跑在 8/30 星期日早上 6:30，Miller St 出發，雪梨歌劇院前廣場收工。</p>
+    <div class="metaRow">
+      <div><div class="k">距離出發</div><div class="count" id="cd1">—</div></div>
+      <div><div class="k">距離開跑</div><div class="count" id="cd2">—</div></div>
+      <div><div class="k">行程</div><div class="v">12 天</div></div>
+      <div><div class="k">已定點位</div><div class="v" id="spotCount">—</div></div>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#itinerary">行程</a><a href="#stay">住宿</a><a href="#race">賽事</a><a href="#map-sec">地圖</a><a href="#fees">費用</a>
+  <span class="tag">5 人 · 20KG</span>
+</div></nav>
+
+<section id="itinerary">
+  <div class="wrap">
+    <div class="secHead"><h2>行程一覽</h2><p>點日期切換；有底線的地名可以直接跳到地圖。</p></div>
+    <div class="rail" id="rail" role="tablist"></div>
+    <div id="dayPanel"></div>
+
+  </div>
+</section>
+
+<section id="stay">
+  <div class="wrap">
+    <div class="secHead"><h2>住宿</h2><p>雪梨五晚 Airbnb，墨爾本四晚 ibis。</p></div>
+    <div class="infoGrid">
+      <div class="info">
+        <span class="eyebrow">Sydney · 8/26–8/30 · 5 晚</span>
+        <h4>Airbnb（密碼鑰匙盒自助入住）</h4>
+        <dl>
+          <dt>入住</dt><dd>15:00 後</dd>
+          <dt>退房</dt><dd>10:00</dd>
+          <dt>確認碼</dt><dd><span class="hl">HMMKQ4YHFX</span></dd>
+          <dt>連結</dt><dd><a href="https://maps.app.goo.gl/r7hYEKTMXVEmJQmj7" target="_blank" rel="noopener">地圖</a> · <a href="https://www.airbnb.com.tw/rooms/1605755100358049799" target="_blank" rel="noopener">房源頁</a></dd>
+          <dt>費用</dt><dd>NT$85,265 · 5 人均分每人 NT$17,053</dd>
+        </dl>
+        <h4 style="margin-top:20px;font-size:14px">設備</h4>
+        <ul>
+          <li>洗衣機、烘乾機、洗衣精</li>
+          <li>吹風機、熨斗</li>
+          <li>廚房：爐台、烤箱、微波爐、冰箱、水壺、烤麵包機、鍋碗瓢盆</li>
+          <li>免費備品：洗髮精、護髮乳、沐浴乳、茶、咖啡、牛奶、瓶裝水、紙巾、烹飪必需品</li>
+        </ul>
+        <h4 style="margin-top:20px;font-size:14px">離開前要做的五件事</h4>
+        <ul>
+          <li>把使用過的毛巾放在一起</li>
+          <li>清理垃圾</li>
+          <li>關閉所有電源</li>
+          <li>鎖門</li>
+          <li>歸還鑰匙</li>
+        </ul>
+      </div>
+      <div class="info">
+        <span class="eyebrow">Melbourne · 8/31–9/3 · 4 晚</span>
+        <h4>ibis Melbourne Central</h4>
+        <dl>
+          <dt>入住</dt><dd>14:00 後</dd>
+          <dt>退房</dt><dd>11:00</dd>
+          <dt>地址</dt><dd>399 Little Lonsdale St, Melbourne</dd>
+          <dt>訂單</dt><dd>1723895625 / 1723897394（agoda）</dd>
+          <dt>設施</dt><dd>健身中心</dd>
+          <dt>連結</dt><dd><a href="https://maps.app.goo.gl/w4vayMk1aBNGvMCQ7" target="_blank" rel="noopener">地圖</a> · <a href="https://www.agoda.com/zh-tw/ibis-melbourne-central/hotel/melbourne-au.html" target="_blank" rel="noopener">訂房頁</a></dd>
+        </dl>
+        <h4 style="margin-top:20px;font-size:14px">房型與分房</h4>
+        <dl>
+          <dt>Compact 雙人房</dt><dd>Louis、Ching · NT$8,162（每人 NT$4,081）</dd>
+          <dt>Superior King Zip</dt><dd>Linda、Harper、Serena · NT$15,200（每人 NT$5,067）<br><span class="note">含一張單人床</span></dd>
+        </dl>
+        <ul><li>Skybus 從 Southern Cross Station 下車後走 20 分鐘到飯店，也可以直接叫 Uber。</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="race">
+  <div class="wrap">
+    <div class="secHead"><h2>賽事</h2><p>TCS Sydney Marathon · 8/30 Sun</p></div>
+    <div class="infoGrid">
+      <div class="info">
+        <span class="eyebrow">比賽日 · 8/30 Sun</span>
+        <h4>起跑 6:30</h4>
+        <dl>
+          <dt>起點</dt><dd>Miller St, North Sydney</dd>
+          <dt>終點</dt><dd>Sydney Opera House Forecourt</dd>
+          <dt>出門</dt><dd>5:00 · 跑者早餐在住處吃</dd>
+          <dt>交通</dt><dd>🚆 Wynyard → North Sydney Station</dd>
+        </dl>
+        <h4 style="margin-top:20px;font-size:14px">陪跑團動線</h4>
+        <dl>
+          <dt>早餐</dt><dd>Hungry Jack's North Sydney，或隨便找一家人少的</dd>
+          <dt>加油處①</dt><dd>Swans Block Party Zone · Moore Park 站 · 約 13KM 處</dd>
+          <dt>加油處②</dt><dd>Party in the Park · 從 Swans Block 走過去 · 約 33KM 處</dd>
+          <dt>終點</dt><dd>搭捷運到環形碼頭站會合</dd>
+        </dl>
+        <ul><li>8/27 已排場勘：走一次 Milsons Point 到起跑點的路線。</li>
+        <li><a href="https://connect.ap.app.pam.co/?navmapId=4aa171f7-9554-4c24-af1c-723f0e598497&autoload=y" target="_blank" rel="noopener">官方 Smart Map</a></li></ul>
+      </div>
+      <div class="info">
+        <span class="eyebrow">賽前 · Running Show</span>
+        <h4>物資領取（號碼布 + 物資包）</h4>
+        <dl>
+          <dt>地點</dt><dd>Sydney Showground（奧運公園內的雪梨展示場）</dd>
+          <dt>地址</dt><dd>1 Showground Road, Sydney Olympic Park NSW 2127</dd>
+          <dt>入口</dt><dd>由 Entrance Hall 4 附近進入</dd>
+        </dl>
+        <h4 style="margin-top:20px;font-size:14px">開放時間（共三天）</h4>
+        <dl>
+          <dt>8/27 Thu</dt><dd>09:00–20:00　<span class="hl">我們這天去</span></dd>
+          <dt>8/28 Fri</dt><dd>08:00–20:00</dd>
+          <dt>8/29 Sat</dt><dd>08:00–16:00</dd>
+        </dl>
+        <ul><li>2026 年領取地點換了新主場，搬到雪梨奧運公園，不是往年的地方。</li>
+        <li>8/27 當天路線：雪梨塔 Buffet 後走 30 分鐘（或捷運 10 分鐘）到 Central 站搭直達列車，20:00 前到。</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="map-sec">
+  <div class="wrap">
+    <div class="secHead"><h2>地圖</h2><p>依天數篩選；虛線圈是概略位置，出發前再確認一次。</p></div>
+    <div class="filters" id="mapFilters"></div>
+    <div class="mapGrid">
+      <div>
+        <div id="map"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:#1E7A8C"></i>景點</span>
+          <span><i class="dot" style="background:#F0552B"></i>吃喝</span>
+          <span><i class="dot" style="background:#0C1E2E"></i>賽事</span>
+          <span><i class="dot" style="background:#6E8496"></i>交通 / 住宿 / 採買</span>
+          <span>橘色虛線＝比賽日關鍵點順序示意，非官方路線</span>
+        </div>
+      </div>
+      <div class="spotList" id="spotList"></div>
+    </div>
+  </div>
+</section>
+
+<section id="fees">
+  <div class="wrap">
+    <div class="secHead"><h2>費用記錄</h2><p>每筆記下誰付的、誰要分，下面自動算總額、每人分攤和該還誰多少。</p></div>
+
+    <div class="cloudBar">
+      <span class="lbl">雲端</span>
+      <span id="cloudState">未連線 · 資料存在網址與這台裝置</span>
+      <button class="ghost" id="btnCloud">連線 Google Sheet</button>
+      <button class="ghost" id="btnReload" hidden>↻ 重新載入</button>
+    </div>
+    <div id="urlBanner" class="banner" hidden></div>
+
+    <span class="eyebrow">同行成員（可直接改名字）</span>
+    <div class="members" id="members"></div>
+
+    <div class="feeBar">
+      <div class="field"><label for="rate">匯率 AUD→TWD</label><input id="rate" type="number" step="0.01" value="21.5"></div>
+    </div>
+
+    <div id="expList"></div>
+    <button class="ghost" id="addExp">＋ 新增一筆費用</button>
+
+    <div class="totals">
+      <div class="tot"><div class="k">總花費</div><div class="v" id="totAll">NT$0</div><div class="sm" id="totCount">—</div></div>
+      <div class="tot hi"><div class="k">平均每人</div><div class="v" id="avgPer">NT$0</div><div class="sm" id="avgNote">—</div></div>
+      <div class="tot"><div class="k">尚未結清</div><div class="v" id="unsettled">NT$0</div><div class="sm">下方有結算建議</div></div>
+    </div>
+
+    <span class="eyebrow">每人明細</span>
+    <table class="per" style="margin-top:10px">
+      <thead><tr><th>成員</th><th>應分攤</th><th>已墊付</th><th>淨額</th></tr></thead>
+      <tbody id="perBody"></tbody>
+    </table>
+
+    <div class="settle" id="settle"></div>
+    <div class="backup">
+      <button class="ghost primary" id="btnShare">🔗 複製分享網址</button>
+      <button class="ghost" id="btnExport">⬇ 匯出備份</button>
+      <button class="ghost" id="btnImport">⬆ 匯入備份</button>
+      <button class="ghost" id="btnCsv">📄 匯出 CSV</button>
+      <input type="file" id="fileImport" accept=".json,application/json" hidden>
+      <span class="urlLen" id="urlLen"></span>
+    </div>
+    <p class="saveNote" id="saveNote">淨額為正＝別人要還你；為負＝你要付出去。</p>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <b>202608 雪梨馬拉松</b> · 資料來自 Itinerary / Spot / Place / 路跑 / Fee 分頁 · 座標經 Google Places 查證 · 地圖 © OpenStreetMap / CARTO
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ============ 地點 ============ */
+const CAT={sight:{c:'#1E7A8C',l:'景點'},food:{c:'#F0552B',l:'吃喝'},race:{c:'#0C1E2E',l:'賽事'},transit:{c:'#6E8496',l:'交通'}};
+const PLACES=[
+{id:'wynyard',n:'Wynyard Station',cat:'transit',lat:-33.86594,lng:151.2061,day:2,note:'機場快線進城 · 15 分鐘 / 約 AU$20，出關跟黃色 Trains 指標走'},
+{id:'portico',n:'Cafe Portico',cat:'food',lat:-33.8649667,lng:151.2057141,day:2,note:'澳式早午餐 6:30–14:30 · Wynyard 站走 1 分鐘',links:[['食記','https://www.instagram.com/reel/DTSyuEREoQZ/'],['Google 地圖','https://maps.app.goo.gl/wcXB4Q4MGQWhoLkz8']]},
+{id:'blackstar',n:'Black Star Pastry CBD',cat:'food',lat:-33.8724566,lng:151.2078496,day:2,note:'8:00–18:00 · 西瓜蛋糕',links:[['食記','https://www.instagram.com/reel/DEXCQ5ez3fs/'],['Google 地圖','https://maps.app.goo.gl/e76coZKdVLf5fZpS9']]},
+{id:'qvb',n:'維多利亞女王大廈 QVB',cat:'sight',lat:-33.8717161,lng:151.2067008,day:2,note:'18:00 關門'},
+{id:'woolies',n:'Woolworths Town Hall',cat:'transit',lat:-33.8731948,lng:151.2072349,day:2,note:'QVB 斜對面 · 買烤雞、水果與接下來幾天的早餐；走回住處 15 分鐘'},
+{id:'milsons',n:'Milsons Point Station',cat:'transit',lat:-33.8465,lng:151.2119,day:3,note:'場勘：Wynyard 搭過來，走 13 分鐘到早餐店',approx:true},
+{id:'celsius',n:'Celsius Coffee & Dining',cat:'food',lat:-33.8493454,lng:151.2202245,day:3,note:'海景早午餐（Kirribilli Wharf）· 8:30 後人潮多',links:[['食記','https://reesetravel.com/sydney-celsius-coffee/'],['Google 地圖','https://maps.app.goo.gl/TqUVCie8EthoiW7u8']]},
+{id:'skyfeast',n:'雪梨塔 SkyFeast Buffet',cat:'food',lat:-33.8704147,lng:151.2089691,day:3,note:'14:00 入座 · 90 分鐘 + 一杯飲品'},
+{id:'showground',n:'Sydney Showground 領物資',cat:'race',lat:-33.8453063,lng:151.0686187,day:3,note:'1 Showground Rd · 由 Entrance Hall 4 進入 · 8/27 09:00–20:00'},
+{id:'sammy',n:'Maybe Sammy',cat:'food',lat:-33.8617706,lng:151.2069595,day:3,note:'The Rocks 調酒吧 · 阿甘朋友推薦 · 週三–週六 16:30 起',links:[['Google 地圖','https://maps.app.goo.gl/YWu3xLJhvJBEp7Eo9']]},
+{id:'featherdale',n:'Featherdale 野生動物園',cat:'sight',lat:-33.7658201,lng:150.8842415,day:4,note:'9:30 抵達 · 含飼料 · 藍山 Tour 第一站',links:[['遊記','https://minahaha.com/bluemountains-sydney-trip/']]},
+{id:'sisters',n:'三姐妹峰 Three Sisters',cat:'sight',lat:-33.7353228,lng:150.314841,day:4,note:'14:30 · 含景觀世界纜車套票'},
+{id:'leura',n:'盧拉小鎮 Leura',cat:'sight',lat:-33.712307,lng:150.3312467,day:4,note:'15:30'},
+{id:'fishmarket',n:'Sydney Fish Market',cat:'food',lat:-33.8751173,lng:151.189992,day:4,note:'熟食區吃晚餐 · 可請司機直接送過來',links:[['食記','https://www.instagram.com/reel/DTt_OklDtzy/'],['Google 地圖','https://maps.app.goo.gl/6vfBKKeb44k4hd4Y9']]},
+{id:'taronga',n:'Taronga Zoo 塔龍加動物園',cat:'sight',lat:-33.8435473,lng:151.2413418,day:5,note:'9:30 入園 · Wynyard 搭 100 號公車約 30 分鐘'},
+{id:'opera',n:'雪梨歌劇院',cat:'sight',lat:-33.8567844,lng:151.2152967,day:5,note:'16:00 中文導覽 1 小時 · 超過 200 級台階 · 勿帶大於 A4 的包 · 提前 15 分鐘到'},
+{id:'eastbank',n:'Eastbank Cafe.bar.pizzeria',cat:'food',lat:-33.8606445,lng:151.2128248,day:5,note:'有袋鼠肉 · 歌劇院走 5 分鐘',links:[['Google 地圖','https://maps.app.goo.gl/cAZxmzSg2jex6tF67']]},
+{id:'start',n:'起跑點 Miller St, North Sydney',cat:'race',lat:-33.8395,lng:151.2072,day:6,note:'6:30 開跑 · Wynyard 搭到 North Sydney 站再走過去',approx:true},
+{id:'hj',n:"Hungry Jack's North Sydney",cat:'food',lat:-33.8395,lng:151.2062,day:6,note:'陪跑團早餐（漢堡王）· 人多的話隨便找一家',approx:true},
+{id:'swans',n:'Swans Block Party Zone',cat:'race',lat:-33.893,lng:151.2245,day:6,note:'約 13K 加油處 · Moore Park 站',approx:true},
+{id:'park',n:'Party in the Park',cat:'race',lat:-33.8955,lng:151.232,day:6,note:'約 33K 加油處 · 從 Swans Block 走過去',approx:true},
+{id:'finish',n:'終點 Opera House Forecourt',cat:'race',lat:-33.8574,lng:151.2145,day:6,note:'搭捷運到環形碼頭站會合'},
+{id:'totti',n:"Bar Totti's",cat:'food',lat:-33.866462,lng:151.2073516,day:6,note:'已預約 20:30 · 木火烤麵包 · 2 小時前免費取消',links:[['Google 地圖','https://maps.app.goo.gl/ymE43yfs1zbeS4f69']]},
+{id:'avalon',n:'Avalon Airport',cat:'transit',lat:-38.0390413,lng:144.4684007,day:7,note:'Jetstar 8/31 14:10 抵達 · 9/4 16:40 離開'},
+{id:'southerncross',n:'Southern Cross Station',cat:'transit',lat:-37.81839,lng:144.9525,day:7,note:'Skybus 下車點 · 單程 AU$28 · 走 20 分鐘到飯店'},
+{id:'ibis',n:'ibis Melbourne Central',cat:'transit',lat:-37.812047,lng:144.9602102,day:7,note:'8/31–9/3 住宿 · 入住 14:00 / 退房 11:00'},
+{id:'max',n:'Max on Hardware',cat:'food',lat:-37.8133738,lng:144.9612479,day:7,note:'預約 18:30 · 用餐 2 小時 · 海鮮燉飯',links:[['食記','https://www.instagram.com/p/C5mxlZ0v6Cy/'],['Google 地圖','https://maps.app.goo.gl/ueTXzdrU1TjtqPzV7']]},
+{id:'meet',n:'一日遊集合點 287 Lonsdale St',cat:'transit',lat:-37.8123362,lng:144.9637384,day:8,note:'9/1 上午 8:00–12:00 之間出發，前一天會通知確切時間'},
+{id:'brighton',n:'布萊頓彩虹小屋',cat:'sight',lat:-37.9179914,lng:144.9867946,day:8,note:'一日遊第一站'},
+{id:'maru',n:'瑪璐無尾熊與動物公園',cat:'sight',lat:-38.4178133,lng:145.520586,day:8,note:'自費 AUD33（兒童 18）· 依小火車班次安排，不保證前往'},
+{id:'puffing',n:'普芬比利蒸汽火車',cat:'sight',lat:-37.9077353,lng:145.3566269,day:8,note:'Belgrave 出發'},
+{id:'nobbies',n:'諾比司角中心 The Nobbies',cat:'sight',lat:-38.5174032,lng:145.117975,day:8,note:'傍晚抵達'},
+{id:'penguin',n:'企鵝歸巢 Penguin Parade',cat:'sight',lat:-38.5066164,lng:145.149729,day:8,note:'晚上 · 企鵝中心西式簡餐自費 · 約 23:30 回到市區'},
+{id:'qvmarket',n:'維多利亞市場 Queen Victoria Market',cat:'sight',lat:-37.8075798,lng:144.956785,day:10,note:'9/3 週四 06:00–15:00（週一、三公休）',links:[['食記','https://www.instagram.com/reel/DE4cxSdP3Xa/'],['Google 地圖','https://maps.app.goo.gl/m29e7EUkn3NKaDMc7']]}
+];
+const P=id=>PLACES.find(p=>p.id===id);
+
+/* ============ 每日行程 ============ */
+const DAYS=[
+{n:1,date:'8/25',wd:'Tue',title:'出發！',slots:[
+ {when:'晚上',items:[{t:'華航 CI51｜台北第二航廈 → 雪梨第一航廈'},{t:'23:30 – 10:45 (+1) · 行李 20KG',note:1}]}]},
+{n:2,date:'8/26',wd:'Wed',title:'Check in / 維多利亞女王大廈 / 逛超市',stay:'Airbnb',slots:[
+ {when:'上午',items:[{t:'越南飛 07:20 抵達；台北飛 10:45 抵達'},{t:'機場快線搭到',p:'wynyard'},
+  {t:'出關後遵循黃色「Trains」指標即可找到車站；每 5–15 分鐘發車，車程 15 分鐘，約 AU$20',note:1}]},
+ {when:'下午',items:[{t:'',p:'portico'},{t:'營業 6:30–14:30 · Wynyard 站走 1 分鐘 / 住處走 10 分鐘',note:1},
+  {t:'🏠 Airbnb 入住時間：下午 3:00 後'},{t:'走路 15 分鐘'},{t:'',p:'blackstar'},{t:'營業 8:00–18:00 · 西瓜蛋糕',note:1},
+  {t:'',p:'qvb'},{t:'18:00 關門',note:1}]},
+ {when:'晚上',items:[{t:'',p:'woolies'},{t:'買烤雞、水果回家吃，順便買接下來幾天的早餐；走路回家 15 分鐘',note:1}]}]},
+{n:3,date:'8/27',wd:'Thu',title:'場勘 / 雪梨塔 Buffet / 領物資',stay:'Airbnb',slots:[
+ {when:'上午',items:[{t:'模擬交通：最晚 7:00 出門，搭早車去北雪梨'},{t:'🚆 Wynyard →',p:'milsons'},
+  {t:'走路 13 分鐘至',p:'celsius'},{t:'海景早午餐 / 8:30 後人潮多',note:1},{t:'🚆 Milsons Point 搭一站，再走 15 分鐘至起跑點'}]},
+ {when:'下午',items:[{t:'🚆 North Sydney Station → Town Hall，15 分鐘'},{t:'📍City Hall（有空檔可以到處晃晃）'},
+  {t:'最晚 13:00 開始走路前往',p:'skyfeast'},{t:'14:00 入座 / 用餐 90 分鐘',note:1},
+  {t:'走路 30 分鐘 / 搭捷運 10 分鐘至 Central 站搭直達列車'},{t:'20:00 前抵達',p:'showground'}]},
+ {when:'晚上',items:[{t:'（可回家放東西，可不放直接前往）'},{t:'',p:'sammy'},{t:'喝酒！',note:1}]}]},
+{n:4,date:'8/28',wd:'Fri',title:'藍山',stay:'Airbnb',slots:[
+ {when:'上午',items:[{t:'早餐家裡吃'},{t:'📍藍山 Tour · 8:00–9:00 住宿接送'},{t:'9:30',p:'featherdale'},
+  {t:'12:00 藍山 · 午餐自理',note:1}]},
+ {when:'下午',items:[{t:'14:30',p:'sisters'},{t:'15:30',p:'leura'},{t:'18:00 抵達飯店（或請他直接送我們到魚市場）'}]},
+ {when:'晚上',items:[{t:'走路 30 分鐘',p:'fishmarket'},{t:'熟食區吃晚餐',note:1}]}]},
+{n:5,date:'8/29',wd:'Sat',title:'塔龍加動物園 / 雪梨歌劇院',stay:'Airbnb',slots:[
+ {when:'上午',items:[{t:'早餐家裡吃 · 最晚 8:30 出門'},{t:'🚌 Wynyard Station 公車 100 號，動物園門口下車 / 30 分鐘'},
+  {t:'9:30 入園',p:'taronga'}]},
+ {when:'下午',items:[{t:'最晚 15:00 要出發搭渡輪'},{t:'🛥️ 搭渡輪回環形碼頭 15 分鐘'},{t:'16:00 導覽',p:'opera'},{t:'1 小時 / 中文',note:1}]},
+ {when:'晚上',items:[{t:'走路 5 分鐘',p:'eastbank'},{t:'有袋鼠肉 · 吃飽搭地鐵回家',note:1}]}]},
+{n:6,date:'8/30',wd:'Sun',title:'路跑！',stay:'Airbnb',slots:[
+ {when:'上午',items:[{t:'跑者早餐家裡吃 / 5:00 出門'},{t:'🚆 Wynyard → North Sydney Station'},{t:'6:30 開跑',p:'start'},
+  {t:'陪跑團吃早餐',p:'hj'},{t:'或隨便找一家人少的吃',note:1},
+  {t:'陪跑團加油處',p:'swans'},{t:'Moore Park 站 / 約 13KM 處',note:1},
+  {t:'陪跑團加油處',p:'park'},{t:'從 Swans Block 走過去 / 約 33KM 處',note:1},
+  {t:'終點',p:'finish'},{t:'搭捷運到環形碼頭站',note:1}]},
+ {when:'下午',items:[{t:'回家休息 · 買東西回家吃 / 補眠 / 自由活動'}]},
+ {when:'晚上',items:[{t:'走路 10 分鐘',p:'totti'},{t:'預約 20:30',note:1}]}]},
+{n:7,date:'8/31',wd:'Mon',title:'前往墨爾本',stay:'ibis Melbourne Central',slots:[
+ {when:'上午',items:[{t:'Serena 08:50 飛機'},{t:'10:00 前退房'},{t:'🚆 機場快線 Wynyard 站出發 · 車程 15 分鐘'},
+  {t:'Jetstar｜12:35 Sydney Airport T2 Domestic → 14:10',p:'avalon'},{t:'行李 20 公斤',note:1}]},
+ {when:'下午',items:[{t:'搭機場快線巴士 Skybus · 單程 AU$28 / 16:00 班次 · 車程 70 分鐘'},{t:'',p:'southerncross'},
+  {t:'下車後走 20 分鐘到飯店；同時叫 Uber 看哪個快',note:1},{t:'check in',p:'ibis'}]},
+ {when:'晚上',items:[{t:'走路 5 分鐘',p:'max'},{t:'預約 18:30 · 用餐 2 小時',note:1}]}]},
+{n:8,date:'9/1',wd:'Tue',title:'普芬比利蒸汽火車 / 企鵝歸巢',stay:'ibis Melbourne Central',slots:[
+ {when:'上午',items:[{t:'上午 8:00–12:00 之間出發（前一天通知）· 集合',p:'meet'},{t:'①',p:'brighton'},{t:'②（自費）',p:'maru'}]},
+ {when:'下午',items:[{t:'③',p:'puffing'},{t:'④ 傍晚',p:'nobbies'}]},
+ {when:'晚上',items:[{t:'⑤',p:'penguin'},{t:'企鵝中心享用西式簡餐（自費）· 23:30 左右抵達市區',note:1},
+  {t:'司機兼導遊小費 AUD5/人，團上現金支付',note:1}]}]},
+{n:9,date:'9/2',wd:'Wed',title:'Harper 朋友帶隊',stay:'ibis Melbourne Central',slots:[
+ {when:'上午',items:[{t:'📍Outlet'}]}]},
+{n:10,date:'9/3',wd:'Thu',title:'Harper 朋友帶隊',stay:'ibis Melbourne Central',slots:[
+ {when:'上午',items:[{t:'',p:'qvmarket'},{t:'週四 06:00–15:00 有開市',note:1}]},
+ {when:'晚上',items:[{t:'Serena 最晚 5 點回到飯店'},{t:'20:55 飛機'}]}]},
+{n:11,date:'9/4',wd:'Fri',title:'回家！',slots:[
+ {when:'上午',items:[{t:'11:00 check out'},{t:'同時叫 Uber，或原路徑走去搭 Skybus 12:30 班次'}]},
+ {when:'下午',items:[{t:'Jetstar｜16:40',p:'avalon'},{t:'18:10 Sydney Airport T2 Domestic · 行李 20 公斤',note:1}]},
+ {when:'晚上',items:[{t:'華航 CI52｜雪梨第一航廈 → 台北第二航廈'},{t:'22:10 – 05:40 (+1)',note:1}]}]},
+{n:12,date:'9/5',wd:'Sat',title:'抵達台北',slots:[
+ {when:'清晨',items:[{t:'05:40 抵達桃園第二航廈'}]}]}
+];
+
+/* ============ 倒數 ============ */
+function fmtCd(ms){if(ms<=0)return null;const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
+ return `${d}<small>天</small> ${String(h).padStart(2,'0')}<small>時</small> ${String(m).padStart(2,'0')}<small>分</small>`;}
+function tick(){const dep=new Date('2026-08-25T23:30:00+08:00'),race=new Date('2026-08-30T06:30:00+10:00'),now=Date.now();
+ cd1.innerHTML=fmtCd(dep-now)||'已出發'; cd2.innerHTML=fmtCd(race-now)||'開跑！';}
+tick();setInterval(tick,30000);
+spotCount.textContent=PLACES.length+' 個';
+
+/* ============ 行程 ============ */
+const rail=document.getElementById('rail'),panel=document.getElementById('dayPanel');
+DAYS.forEach((d,i)=>{const b=document.createElement('button');
+ b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',i===0);
+ b.innerHTML=`<span class="d">DAY ${d.n}</span><span class="dt">${d.date}</span>`;
+ b.onclick=()=>selectDay(i);rail.appendChild(b);});
+function selectDay(i){
+ [...rail.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+ const d=DAYS[i];
+ let html=`<div class="dayHead"><div class="dayNum">${String(d.n).padStart(2,'0')}</div><div><h3>${d.title}</h3>
+   <div class="sm">${d.date} ${d.wd}</div>${d.stay?`<div class="stay">🏠 ${d.stay}</div>`:''}</div></div>`;
+ if(!d.slots||!d.slots.length){panel.innerHTML=html+'<div class="empty">這天還沒排。</div>';return;}
+ html+='<div class="slots">';
+ d.slots.forEach(s=>{html+=`<div class="slot"><div class="when"><b>${s.when}</b></div><ul class="steps">`;
+  s.items.forEach(it=>{const pl=it.p?P(it.p):null;
+   html+=`<li class="${pl?'isPin':''} ${it.note?'note':''}">${it.t}${pl?` <button class="pin" data-go="${pl.id}">📍 ${pl.n}</button>`:''}</li>`;});
+  html+='</ul></div>';});
+ panel.innerHTML=html+'</div>';
+ panel.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>flyTo(b.dataset.go));
+}
+
+/* ============ 地圖 ============ */
+const map=L.map('map',{scrollWheelZoom:false}).setView([-33.868,151.209],12);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+ {attribution:'© OpenStreetMap · © CARTO',maxZoom:19,subdomains:'abcd'}).addTo(map);
+map.on('click',()=>map.scrollWheelZoom.enable());
+const markers={};
+PLACES.forEach((p,i)=>{
+ const icon=L.divIcon({html:`<div class="mk ${p.approx?'approx':''}" style="background:${CAT[p.cat].c}">${i+1}</div>`,
+  className:'',iconSize:[26,26],iconAnchor:[13,13]});
+ const links=(p.links||[]).map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join(' · ');
+ const m=L.marker([p.lat,p.lng],{icon}).addTo(map);
+ m.bindPopup(`<b>${p.n}</b><br>Day ${p.day} · ${CAT[p.cat].l}${p.approx?'（概略位置）':''}<br>${p.note}<br>
+  <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener">導航 →</a>${links?' · '+links:''}`);
+ markers[p.id]=m;});
+const raceLine=L.polyline(['start','swans','park','finish'].map(id=>[P(id).lat,P(id).lng]),
+ {color:'#F0552B',weight:3,dashArray:'8 8',opacity:.75});
+function flyTo(id){document.getElementById('map-sec').scrollIntoView({behavior:'smooth'});
+ setTimeout(()=>{map.setView([P(id).lat,P(id).lng],15,{animate:true});markers[id].openPopup();},420);}
+const filters=document.getElementById('mapFilters'),spotList=document.getElementById('spotList');
+const dayKeys=[...new Set(PLACES.map(p=>p.day))].sort((a,b)=>a-b);
+const dayOpts=[{k:'all',l:'全部'}].concat(dayKeys.map(d=>({k:d,l:'Day '+d+' · '+DAYS[d-1].date})));
+let active='all';
+dayOpts.forEach(o=>{const b=document.createElement('button');b.className='chip';b.textContent=o.l;
+ b.setAttribute('aria-pressed',o.k===active);b.onclick=()=>{active=o.k;renderMap();};filters.appendChild(b);});
+function renderMap(){
+ [...filters.children].forEach((b,i)=>b.setAttribute('aria-pressed',dayOpts[i].k===active));
+ const show=PLACES.filter(p=>active==='all'||p.day===active);
+ PLACES.forEach(p=>show.includes(p)?markers[p.id].addTo(map):map.removeLayer(markers[p.id]));
+ (active===6||active==='all')?raceLine.addTo(map):map.removeLayer(raceLine);
+ if(show.length)map.fitBounds(L.latLngBounds(show.map(p=>[p.lat,p.lng])),{padding:[46,46],maxZoom:14});
+ spotList.innerHTML='';
+ show.forEach(p=>{const b=document.createElement('button');b.className='spotCard';
+  b.innerHTML=`<div class="nm"><i class="dot" style="background:${CAT[p.cat].c}"></i>${p.n}</div>
+   <div class="nt">Day ${p.day} · ${p.note}${p.approx?' · <b>概略位置</b>':''}</div>`;
+  b.onclick=()=>{map.setView([p.lat,p.lng],15);markers[p.id].openPopup();};spotList.appendChild(b);});
+}
+
+/* ============ 費用 ============ */
+let members=[{id:'m1',n:'Linda'},{id:'m2',n:'Serena'},{id:'m3',n:'Harper'},{id:'m4',n:'Louis'},{id:'m5',n:'Ching'}];
+const ALL=()=>members.map(m=>m.id);
+const FIVE=['m1','m2','m3','m4','m5'];
+let expenses=[
+ {i:'雪梨 Airbnb（8/26–8/30）',cur:'TWD',a:85265,by:'m1',sp:[...FIVE],memo:'Airbnb · 確認碼 HMMKQ4YHFX'},
+ {i:'雪梨塔 SkyFeast Buffet',cur:'TWD',a:11985,by:'m1',sp:[...FIVE],memo:'KKday · 8/23 前免費取消 · 90 分鐘 + 一杯飲品'},
+ {i:'藍山 + 費瑟戴爾野生動物園',cur:'TWD',a:19390,by:'m1',sp:[...FIVE],memo:'KKday · 8/24 前免費取消 · 小團 ≤15 人 · 中文導覽 · 含纜車套票 · 小費 AUD5/人/天現場給導遊'},
+ {i:'塔龍加動物園門票',cur:'TWD',a:6115,by:'m1',sp:[...FIVE],memo:'KKday · 8/26 前免費取消'},
+ {i:'雪梨歌劇院中文導覽',cur:'TWD',a:5545,by:'m1',sp:[...FIVE],memo:'KKday · 8/26 前免費取消'},
+ {i:'墨爾本一日遊（彩虹小屋・普芬比利・瑪璐・企鵝歸巢）',cur:'TWD',a:39790,by:'m1',sp:[...FIVE],memo:'KKday · 8/29 前免費取消 · 企鵝看台票已升級優選看台 · 瑪璐門票成人 AU$33 自費 · 小費 AUD5/人/天'},
+ {i:'ibis 墨爾本 · Compact 雙人房',cur:'TWD',a:8162,by:'m1',sp:['m4','m5'],memo:'agoda · Louis、Ching'},
+ {i:'ibis 墨爾本 · Superior King Zip 三人房',cur:'TWD',a:15200,by:'m1',sp:['m1','m2','m3'],memo:'agoda · Linda、Harper、Serena（含一張單人床）'}
+];
+const nf=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+const rateEl=document.getElementById('rate');
+const twd=e=>(parseFloat(e.a)||0)*(e.cur==='AUD'?(parseFloat(rateEl.value)||0):1);
+
+function renderMembers(){
+ const box=document.getElementById('members');box.innerHTML='';
+ members.forEach((m,idx)=>{
+  const d=document.createElement('div');d.className='mem';
+  d.innerHTML=`<input value="${m.n.replace(/"/g,'&quot;')}" aria-label="成員名稱">
+   ${members.length>1?'<button title="移除">×</button>':''}`;
+  d.querySelector('input').oninput=e=>{members[idx].n=e.target.value;renderExp();renderSummary();save();};
+  const rm=d.querySelector('button');
+  if(rm)rm.onclick=()=>{const id=members[idx].id;members.splice(idx,1);
+   expenses.forEach(x=>{x.sp=x.sp.filter(s=>s!==id);if(x.by===id)x.by=members[0].id;});
+   renderMembers();renderExp();renderSummary();save();};
+  box.appendChild(d);});
+ const add=document.createElement('button');add.className='ghost';add.textContent='＋ 成員';
+ add.onclick=()=>{members.push({id:'m'+Date.now(),n:'新成員'});renderMembers();renderExp();renderSummary();save();};
+ box.appendChild(add);
+}
+
+function renderExp(){
+ const box=document.getElementById('expList');box.innerHTML='';
+ expenses.forEach((e,idx)=>{
+  const d=document.createElement('div');d.className='exp';
+  d.innerHTML=`<div class="r1">
+    <input class="item" value="${(e.i||'').replace(/"/g,'&quot;')}" placeholder="品項" aria-label="品項">
+    <select class="cur" aria-label="幣別"><option${e.cur==='TWD'?' selected':''}>TWD</option><option${e.cur==='AUD'?' selected':''}>AUD</option></select>
+    <input class="amt" type="number" min="0" step="0.01" value="${e.a||''}" placeholder="0" aria-label="金額">
+    <span class="twd"></span>
+    <button class="del" title="刪除">×</button></div>
+   <div class="r2"><span class="lbl">付款</span><select class="by" aria-label="付款者">
+     ${members.map(m=>`<option value="${m.id}"${e.by===m.id?' selected':''}>${m.n}</option>`).join('')}</select>
+    <span class="lbl">分攤</span><span class="split"></span></div>
+   <input class="memo" value="${(e.memo||'').replace(/"/g,'&quot;')}" placeholder="備註" aria-label="備註">`;
+  const sp=d.querySelector('.split');
+  members.forEach(m=>{const b=document.createElement('button');b.className='sp';b.textContent=m.n;
+   b.setAttribute('aria-pressed',e.sp.includes(m.id));
+   b.onclick=()=>{e.sp.includes(m.id)?e.sp=e.sp.filter(x=>x!==m.id):e.sp.push(m.id);
+    b.setAttribute('aria-pressed',e.sp.includes(m.id));renderSummary();save();};
+   sp.appendChild(b);});
+  const all=document.createElement('button');all.className='sp';all.textContent='全選';
+  all.onclick=()=>{e.sp=e.sp.length===members.length?[]:ALL();renderExp();renderSummary();save();};
+  sp.appendChild(all);
+  d.querySelector('.item').oninput=ev=>{e.i=ev.target.value;save();};
+  d.querySelector('.memo').oninput=ev=>{e.memo=ev.target.value;save();};
+  d.querySelector('.cur').onchange=ev=>{e.cur=ev.target.value;renderSummary();save();};
+  d.querySelector('.amt').oninput=ev=>{e.a=ev.target.value;renderSummary();save();};
+  d.querySelector('.by').onchange=ev=>{e.by=ev.target.value;renderSummary();save();};
+  d.querySelector('.del').onclick=()=>{expenses.splice(idx,1);renderExp();renderSummary();save();};
+  box.appendChild(d);});
+}
+
+function renderSummary(){
+ document.querySelectorAll('#expList .exp').forEach((d,i)=>{
+  const e=expenses[i];d.querySelector('.twd').textContent = e.cur==='AUD' ? '≈ NT$'+nf.format(twd(e)) : '';});
+ let total=0;const owe={},paid={};
+ members.forEach(m=>{owe[m.id]=0;paid[m.id]=0;});
+ expenses.forEach(e=>{const v=twd(e);total+=v;
+  if(paid[e.by]!==undefined)paid[e.by]+=v;
+  const n=e.sp.length;if(n)e.sp.forEach(id=>{if(owe[id]!==undefined)owe[id]+=v/n;});});
+ document.getElementById('totAll').textContent='NT$'+nf.format(total);
+ document.getElementById('totCount').textContent=expenses.length+' 筆';
+ document.getElementById('avgPer').textContent='NT$'+nf.format(members.length?total/members.length:0);
+ document.getElementById('avgNote').textContent=members.length+' 人平分的話';
+ const body=document.getElementById('perBody');body.innerHTML='';
+ members.forEach(m=>{const net=paid[m.id]-owe[m.id];
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${m.n}</td><td>NT$${nf.format(owe[m.id])}</td><td>NT$${nf.format(paid[m.id])}</td>
+   <td class="${net>=0?'pos':'neg'}">${net>=0?'+':'−'}NT$${nf.format(Math.abs(net))}</td>`;
+  body.appendChild(tr);});
+ // 結算建議
+ const cred=[],debt=[];
+ members.forEach(m=>{const net=Math.round(paid[m.id]-owe[m.id]);
+  if(net>0)cred.push({n:m.n,v:net});else if(net<0)debt.push({n:m.n,v:-net});});
+ cred.sort((a,b)=>b.v-a.v);debt.sort((a,b)=>b.v-a.v);
+ const out=[];let ci=0,di=0,moving=0;
+ while(ci<cred.length&&di<debt.length){const v=Math.min(cred[ci].v,debt[di].v);
+  if(v>0){out.push(`${debt[di].n} → ${cred[ci].n}　NT$${nf.format(v)}`);moving+=v;}
+  cred[ci].v-=v;debt[di].v-=v;if(cred[ci].v<=0)ci++;if(debt[di].v<=0)di++;}
+ document.getElementById('unsettled').textContent='NT$'+nf.format(moving);
+ const settle=document.getElementById('settle');settle.innerHTML='';
+ if(!out.length){const d=document.createElement('div');d.textContent='目前每個人都是平的，不用互相轉帳。';settle.appendChild(d);}
+ else out.forEach(l=>{const d=document.createElement('div');d.textContent=l;settle.appendChild(d);});
+}
+
+document.getElementById('addExp').onclick=()=>{
+ expenses.push({i:'',cur:'TWD',a:'',by:members[0].id,sp:ALL(),memo:''});renderExp();renderSummary();save();};
+rateEl.oninput=()=>{renderSummary();save();};
+
+/* ---- 儲存層：雲端優先，網址 / 裝置為備援 ---- */
+const KEY='syd2026:trip',CKEY='syd2026:cloud';
+let mode='memory',mem=null,fromUrl=false;
+let cloudUrl='',remoteTs=0,dirty=false,cloudTimer=null,pollTimer=null;
+const LOCAL={
+ async get(){
+  try{const r=await window.storage.get(KEY);mode='claude';return r&&r.value?r.value:null;}catch(e){}
+  try{const v=localStorage.getItem(KEY);mode='local';return v;}catch(e){}
+  mode='memory';return mem;},
+ async set(v){
+  if(mode==='claude'){try{await window.storage.set(KEY,v);return;}catch(e){}}
+  try{localStorage.setItem(KEY,v);mode='local';return;}catch(e){}
+  mem=v;mode='memory';}
+};
+const state=()=>({members,expenses,rate:rateEl.value});
+const MODE_TEXT={claude:'同時備份在 Claude。',local:'同時備份在這台裝置的瀏覽器。',memory:'這台裝置無法備份。'};
+
+function applyState(d){
+ if(Array.isArray(d.members)&&d.members.length)members=d.members;
+ if(Array.isArray(d.expenses))expenses=d.expenses;
+ if(d.rate)rateEl.value=d.rate;
+ renderMembers();renderExp();renderSummary();
+}
+function banner(html,warn){
+ const b=document.getElementById('urlBanner');
+ if(!html){b.hidden=true;return;}
+ b.hidden=false;b.className='banner'+(warn?' warn':'');b.innerHTML=html;
+}
+function cloudState(txt,on){
+ const el=document.getElementById('cloudState');el.textContent=txt;el.className=on?'on':'';
+ document.getElementById('btnReload').hidden=!on;
+ document.getElementById('btnCloud').textContent=on?'中斷連線':'連線 Google Sheet';
+}
+
+/* ---- 網址編碼（未連雲端時使用）---- */
+function b64u(bytes){let s='';const C=0x8000;
+ for(let i=0;i<bytes.length;i+=C)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+C));
+ return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function unb64u(str){const s=str.replace(/-/g,'+').replace(/_/g,'/');
+ const bin=atob(s+'==='.slice((s.length+3)%4));
+ const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+async function encodeState(obj){
+ const bytes=new TextEncoder().encode(JSON.stringify(obj));
+ if(window.CompressionStream){try{
+  const st=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return '1'+b64u(new Uint8Array(await new Response(st).arrayBuffer()));}catch(e){}}
+ return '0'+b64u(bytes);
+}
+async function decodeState(payload){
+ const tag=payload[0],bytes=unb64u(payload.slice(1));
+ if(tag==='1'){const st=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return JSON.parse(new TextDecoder().decode(await new Response(st).arrayBuffer()));}
+ return JSON.parse(new TextDecoder().decode(bytes));
+}
+function parseHash(){const o={};location.hash.replace(/^#/,'').split('&').forEach(kv=>{
+ const i=kv.indexOf('=');if(i>0)o[kv.slice(0,i)]=kv.slice(i+1);});return o;}
+
+let hashTimer=null;
+function scheduleUrl(){clearTimeout(hashTimer);hashTimer=setTimeout(writeUrl,500);}
+async function writeUrl(){
+ const el=document.getElementById('urlLen');
+ if(cloudUrl){
+  history.replaceState(null,'','#cloud='+encodeURIComponent(cloudUrl));
+  el.textContent='網址只帶連線位置，資料在 Google Sheet 裡';el.style.color='';
+  return;
+ }
+ history.replaceState(null,'','#d='+await encodeState(state()));
+ const len=location.href.length;
+ el.textContent='網址長度 '+len.toLocaleString()+' 字元'+(len>8000?'　⚠ 偏長，部分聊天軟體可能截斷':'');
+ el.style.color=len>8000?'var(--coral)':'';
+ document.getElementById('saveNote').textContent=
+  '資料已寫進上方網址列 · '+MODE_TEXT[mode]+'　淨額為正＝別人要還你；為負＝你要付出去。';
+}
+
+/* ---- 雲端 ---- */
+async function cloudGet(){
+ const r=await fetch(cloudUrl,{redirect:'follow'});
+ const d=await r.json();
+ if(!d.ok)throw new Error(d.error||'讀取失敗');
+ return d;
+}
+async function cloudPut(){
+ const r=await fetch(cloudUrl,{method:'POST',redirect:'follow',
+  headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(state())});
+ const d=await r.json();
+ if(!d.ok)throw new Error(d.error||'寫入失敗');
+ return d;
+}
+function scheduleCloud(){
+ if(!cloudUrl)return;
+ dirty=true;cloudState('儲存中…',true);
+ clearTimeout(cloudTimer);
+ cloudTimer=setTimeout(async()=>{
+  try{const d=await cloudPut();remoteTs=d.ts;dirty=false;
+   cloudState('已同步到 Google Sheet · '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}),true);
+   document.getElementById('saveNote').textContent='資料存在你的 Google Sheet（App_Fees 分頁）· '+MODE_TEXT[mode]+'　淨額為正＝別人要還你；為負＝你要付出去。';
+  }catch(e){cloudState('⚠ 同步失敗，資料仍在這台裝置：'+e.message,true);}
+ },1200);
+}
+async function cloudLoad(silent){
+ try{const d=await cloudGet();remoteTs=d.ts;
+  if(d.members&&d.members.length){applyState(d);}
+  else{await cloudPut();}          // Sheet 還是空的 → 把現有資料推上去
+  dirty=false;banner('');
+  cloudState('已連線 Google Sheet',true);
+  document.getElementById('saveNote').textContent='資料存在你的 Google Sheet（App_Fees 分頁）· '+MODE_TEXT[mode]+'　淨額為正＝別人要還你；為負＝你要付出去。';
+  startPoll();writeUrl();return true;
+ }catch(e){
+  cloudState('⚠ 連不上：'+e.message,true);
+  if(!silent)banner('<b>連不上那個網址。</b>　請確認 Apps Script 部署時「誰可以存取」選的是<b>「所有人」</b>，而且複製的是結尾為 <code>/exec</code> 的網址。',true);
+  return false;}
+}
+function startPoll(){
+ clearInterval(pollTimer);
+ if(!cloudUrl)return;
+ pollTimer=setInterval(async()=>{
+  if(dirty)return;
+  try{const d=await cloudGet();
+   if(d.ts&&d.ts!==remoteTs){
+    banner('<b>有人更新了這份帳。</b>　<button class="ghost" id="btnPull" style="margin-left:8px">載入最新版</button>');
+    document.getElementById('btnPull').onclick=()=>cloudLoad();
+   }}catch(e){}
+ },20000);
+}
+document.getElementById('btnCloud').onclick=async()=>{
+ if(cloudUrl){
+  if(!confirm('中斷後資料會改回存在網址與這台裝置，Google Sheet 裡已存的內容不會被刪除。要中斷嗎？'))return;
+  cloudUrl='';clearInterval(pollTimer);
+  try{localStorage.removeItem(CKEY);}catch(e){}
+  cloudState('未連線 · 資料存在網址與這台裝置',false);banner('');writeUrl();return;
+ }
+ const u=prompt('貼上 Apps Script 的網頁應用程式網址（結尾是 /exec）：',cloudUrl||'https://script.google.com/macros/s/.../exec');
+ if(!u)return;
+ if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u.trim())){
+  banner('<b>這看起來不是 Apps Script 的網址。</b>　應該長得像 <code>https://script.google.com/macros/s/…/exec</code>',true);return;}
+ cloudUrl=u.trim();
+ try{localStorage.setItem(CKEY,cloudUrl);}catch(e){}
+ cloudState('連線中…',true);
+ if(!await cloudLoad())return;
+};
+document.getElementById('btnReload').onclick=()=>cloudLoad();
+
+async function save(){
+ await LOCAL.set(JSON.stringify(state()));
+ if(cloudUrl)scheduleCloud();else scheduleUrl();
+}
+
+async function load(){
+ const h=parseHash();
+ try{cloudUrl=h.cloud?decodeURIComponent(h.cloud):(localStorage.getItem(CKEY)||'');}catch(e){cloudUrl=h.cloud?decodeURIComponent(h.cloud):'';}
+ if(h.d){
+  try{applyStateSilently(await decodeState(h.d));fromUrl=true;}
+  catch(e){banner('<b>網址裡的資料讀不出來</b>　可能複製時被截斷了，已改用預設值。',true);}
+ }
+ if(!fromUrl){const v=await LOCAL.get();
+  if(v){try{applyStateSilently(JSON.parse(v));}catch(e){}}}
+ else{await LOCAL.get();
+  banner('<b>這份資料是從分享網址載入的。</b>　你的修改會即時寫回網址列，改完按「複製分享網址」再傳給大家。');}
+ renderMembers();renderExp();renderSummary();
+ if(cloudUrl){cloudState('連線中…',true);await cloudLoad(true);}
+ else{cloudState('未連線 · 資料存在網址與這台裝置',false);writeUrl();}
+}
+function applyStateSilently(d){
+ if(Array.isArray(d.members)&&d.members.length)members=d.members;
+ if(Array.isArray(d.expenses))expenses=d.expenses;
+ if(d.rate)rateEl.value=d.rate;
+}
+
+/* ---- 分享 / 備份 / CSV ---- */
+document.getElementById('btnShare').onclick=async()=>{
+ await writeUrl();
+ const btn=document.getElementById('btnShare'),old=btn.textContent;
+ try{await navigator.clipboard.writeText(location.href);
+  btn.textContent=cloudUrl?'✓ 已複製，對方打開就連到同一份帳':'✓ 已複製，貼給同伴就好';}
+ catch(e){prompt('手動複製這段網址：',location.href);return;}
+ setTimeout(()=>btn.textContent=old,2600);
+};
+function dl(name,text,type){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+document.getElementById('btnExport').onclick=()=>{
+ dl('雪梨馬拉松_費用備份_'+new Date().toISOString().slice(0,10)+'.json',
+  JSON.stringify(state(),null,2),'application/json');
+};
+document.getElementById('btnCsv').onclick=()=>{
+ const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+ const name=id=>(members.find(m=>m.id===id)||{n:''}).n;
+ const rows=[['項目','幣別','金額','折台幣','付款者','分攤者','每人','備註']];
+ expenses.forEach(e=>{const t=twd(e),n=e.sp.length;
+  rows.push([e.i,e.cur,e.a,Math.round(t),name(e.by),e.sp.map(name).join(' / '),n?Math.round(t/n):'',e.memo]);});
+ rows.push([]);rows.push(['成員','應分攤','已墊付','淨額']);
+ const owe={},paid={};members.forEach(m=>{owe[m.id]=0;paid[m.id]=0;});
+ expenses.forEach(e=>{const t=twd(e),n=e.sp.length;if(paid[e.by]!==undefined)paid[e.by]+=t;
+  if(n)e.sp.forEach(id=>{if(owe[id]!==undefined)owe[id]+=t/n;});});
+ members.forEach(m=>rows.push([m.n,Math.round(owe[m.id]),Math.round(paid[m.id]),Math.round(paid[m.id]-owe[m.id])]));
+ dl('雪梨馬拉松_費用_'+new Date().toISOString().slice(0,10)+'.csv',
+  '\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+};
+document.getElementById('btnImport').onclick=()=>document.getElementById('fileImport').click();
+document.getElementById('fileImport').onchange=ev=>{
+ const f=ev.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);
+  if(Array.isArray(d.members)&&d.members.length)members=d.members;
+  if(Array.isArray(d.expenses))expenses=d.expenses;
+  if(d.rate)rateEl.value=d.rate;
+  renderMembers();renderExp();renderSummary();save();
+ }catch(e){alert('讀不到這個檔案，請確認是這個頁面匯出的備份 JSON。');}};
+ r.readAsText(f);ev.target.value='';
+};
+
+/* ---- 導覽改用 JS 捲動，把網址的 # 留給資料 ---- */
+document.querySelectorAll('nav a[href^="#"]').forEach(a=>{
+ a.onclick=ev=>{ev.preventDefault();
+  const t=document.querySelector(a.getAttribute('href'));
+  if(t)t.scrollIntoView({behavior:'smooth'});};
+});
+
+/* ============ 啟動 ============ */
+selectDay(0);renderMap();load();
+</script>
+</body>
+</html>
