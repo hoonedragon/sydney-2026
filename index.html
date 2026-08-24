@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 公開版：已移除 Airbnb 確認碼、agoda 訂單編號與住宿確切位置連結 -->
 <title>202608 雪梨馬拉松 · 行程 / 地圖 / 費用</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -192,7 +193,6 @@ footer b{color:#fff;font-family:var(--disp)}
   <div class="wrap">
     <div class="eyebrow">2026.08.25 – 09.05 · Taipei → Sydney → Melbourne → Taipei</div>
     <h1>Sydney<em>Marathon</em></h1>
-    <p class="sub">十二天的行程、每個要去的點、還有一筆一筆算得清楚的錢。開跑在 8/30 星期日早上 6:30，Miller St 出發，雪梨歌劇院前廣場收工。</p>
     <div class="metaRow">
       <div><div class="k">距離出發</div><div class="count" id="cd1">—</div></div>
       <div><div class="k">距離開跑</div><div class="count" id="cd2">—</div></div>
@@ -226,8 +226,7 @@ footer b{color:#fff;font-family:var(--disp)}
         <dl>
           <dt>入住</dt><dd>15:00 後</dd>
           <dt>退房</dt><dd>10:00</dd>
-          <dt>確認碼</dt><dd><span class="hl">HMMKQ4YHFX</span></dd>
-          <dt>連結</dt><dd><a href="https://maps.app.goo.gl/r7hYEKTMXVEmJQmj7" target="_blank" rel="noopener">地圖</a> · <a href="https://www.airbnb.com.tw/rooms/1605755100358049799" target="_blank" rel="noopener">房源頁</a></dd>
+          <dt>連結</dt><dd><a href="https://www.airbnb.com.tw/rooms/1605755100358049799" target="_blank" rel="noopener">房源頁</a></dd>
           <dt>費用</dt><dd>NT$85,265 · 5 人均分每人 NT$17,053</dd>
         </dl>
         <h4 style="margin-top:20px;font-size:14px">設備</h4>
@@ -253,7 +252,6 @@ footer b{color:#fff;font-family:var(--disp)}
           <dt>入住</dt><dd>14:00 後</dd>
           <dt>退房</dt><dd>11:00</dd>
           <dt>地址</dt><dd>399 Little Lonsdale St, Melbourne</dd>
-          <dt>訂單</dt><dd>1723895625 / 1723897394（agoda）</dd>
           <dt>設施</dt><dd>健身中心</dd>
           <dt>連結</dt><dd><a href="https://maps.app.goo.gl/w4vayMk1aBNGvMCQ7" target="_blank" rel="noopener">地圖</a> · <a href="https://www.agoda.com/zh-tw/ibis-melbourne-central/hotel/melbourne-au.html" target="_blank" rel="noopener">訂房頁</a></dd>
         </dl>
@@ -274,11 +272,11 @@ footer b{color:#fff;font-family:var(--disp)}
     <div class="infoGrid">
       <div class="info">
         <span class="eyebrow">比賽日 · 8/30 Sun</span>
-        <h4>起跑 6:30</h4>
+        <h4>7:05 抵達 · 8:19 開跑</h4>
         <dl>
           <dt>起點</dt><dd>Miller St, North Sydney</dd>
           <dt>終點</dt><dd>Sydney Opera House Forecourt</dd>
-          <dt>出門</dt><dd>5:00 · 跑者早餐在住處吃</dd>
+          <dt>出門</dt><dd>5:30 · 跑者早餐在住處吃</dd>
           <dt>交通</dt><dd>🚆 Wynyard → North Sydney Station</dd>
         </dl>
         <h4 style="margin-top:20px;font-size:14px">陪跑團動線</h4>
@@ -405,7 +403,7 @@ const PLACES=[
 {id:'taronga',n:'Taronga Zoo 塔龍加動物園',cat:'sight',lat:-33.8435473,lng:151.2413418,day:5,note:'9:30 入園 · Wynyard 搭 100 號公車約 30 分鐘'},
 {id:'opera',n:'雪梨歌劇院',cat:'sight',lat:-33.8567844,lng:151.2152967,day:5,note:'16:00 中文導覽 1 小時 · 超過 200 級台階 · 勿帶大於 A4 的包 · 提前 15 分鐘到'},
 {id:'eastbank',n:'Eastbank Cafe.bar.pizzeria',cat:'food',lat:-33.8606445,lng:151.2128248,day:5,note:'有袋鼠肉 · 歌劇院走 5 分鐘',links:[['Google 地圖','https://maps.app.goo.gl/cAZxmzSg2jex6tF67']]},
-{id:'start',n:'起跑點 Miller St, North Sydney',cat:'race',lat:-33.8395,lng:151.2072,day:6,note:'6:30 開跑 · Wynyard 搭到 North Sydney 站再走過去',approx:true},
+{id:'start',n:'起跑點 Miller St, North Sydney',cat:'race',lat:-33.8395,lng:151.2072,day:6,note:'7:05 抵達 · 8:19 開跑 · Wynyard 搭到 North Sydney 站再走過去',approx:true},
 {id:'hj',n:"Hungry Jack's North Sydney",cat:'food',lat:-33.8395,lng:151.2062,day:6,note:'陪跑團早餐（漢堡王）· 人多的話隨便找一家',approx:true},
 {id:'swans',n:'Swans Block Party Zone',cat:'race',lat:-33.893,lng:151.2245,day:6,note:'約 13K 加油處 · Moore Park 站',approx:true},
 {id:'park',n:'Party in the Park',cat:'race',lat:-33.8955,lng:151.232,day:6,note:'約 33K 加油處 · 從 Swans Block 走過去',approx:true},
@@ -421,6 +419,24 @@ const PLACES=[
 {id:'puffing',n:'普芬比利蒸汽火車',cat:'sight',lat:-37.9077353,lng:145.3566269,day:8,note:'Belgrave 出發'},
 {id:'nobbies',n:'諾比司角中心 The Nobbies',cat:'sight',lat:-38.5174032,lng:145.117975,day:8,note:'傍晚抵達'},
 {id:'penguin',n:'企鵝歸巢 Penguin Parade',cat:'sight',lat:-38.5066164,lng:145.149729,day:8,note:'晚上 · 企鵝中心西式簡餐自費 · 約 23:30 回到市區'},
+{id:'lune',n:'Lune Croissanterie（Collins St）',cat:'food',lat:-37.8156295,lng:144.9692426,day:9,note:'早餐選項① · 07:30–17:00 · 可能要排隊'},
+{id:'hectors',n:"Hector's Deli",cat:'food',lat:-37.8129127,lng:144.9716793,day:9,note:'早餐選項② · 07:00–15:00 · 三明治'},
+{id:'block',n:'Block Arcade 拱廊街',cat:'sight',lat:-37.8156349,lng:144.9640399,day:9,note:'1892 年的維多利亞式拱廊 · 08:00–18:00'},
+{id:'hosier',n:'Hosier Lane 塗鴉巷',cat:'sight',lat:-37.8165272,lng:144.9691574,day:9,note:'街頭塗鴉 · 隨時可看'},
+{id:'flinders',n:'Flinders Street Station',cat:'transit',lat:-37.8182711,lng:144.9670618,day:9,note:'墨爾本地標車站 · 大鐘下是經典會合點'},
+{id:'stpauls',n:'聖保羅大教堂',cat:'sight',lat:-37.817029,lng:144.9676870,day:9,note:'Flinders 站對面 · 平日 10:00–18:00 · 免費入內'},
+{id:'ngv',n:'NGV 國家美術館',cat:'sight',lat:-37.8225942,lng:144.9689278,day:9,note:'10:00–17:00 · 常設展免費 · 門口水牆是招牌'},
+{id:'botanic',n:'皇家植物園',cat:'sight',lat:-37.8302443,lng:144.9801496,day:9,note:'07:30–17:30'},
+{id:'shrine',n:'戰爭紀念館 Shrine of Remembrance',cat:'sight',lat:-37.8305164,lng:144.9734319,day:9,note:'10:00–17:00 · 免費 · 陽台可眺望市區'},
+{id:'dfo',n:'DFO South Wharf',cat:'transit',lat:-37.8246173,lng:144.9499309,day:9,note:'Outlet · 10:00–18:00'},
+{id:'southbank',n:'雅拉河南岸 Southbank',cat:'sight',lat:-37.8202247,lng:144.9650244,day:9,note:'河岸散步 · 傍晚最好看'},
+{id:'crown',n:'Crown 賭場',cat:'sight',lat:-37.8242257,lng:144.9575337,day:9,note:'24 小時 · 河岸整點有火焰秀'},
+{id:'statelib',n:'維多利亞州立圖書館',cat:'sight',lat:-37.8097255,lng:144.9654504,day:10,note:'10:00–18:00 · La Trobe 圓頂閱覽室'},
+{id:'stpatricks',n:'聖派翠克大教堂',cat:'sight',lat:-37.8100833,lng:144.9764167,day:10,note:'07:00–18:00 · 南半球最大的哥德式教堂之一'},
+{id:'royalarcade',n:'皇家拱廊 Royal Arcade',cat:'sight',lat:-37.8145388,lng:144.9640625,day:10,note:'1869 年 · 墨爾本現存最古老的拱廊 · 整點看 Gaunt 鐘'},
+{id:'gimlet',n:'Gimlet at Cavendish House',cat:'food',lat:-37.8158812,lng:144.9693376,day:10,note:'高級餐酒館 · 12:00–24:00 · 建議先訂位'},
+{id:'emporium',n:'Emporium / Bourke St 商圈',cat:'transit',lat:-37.8124234,lng:144.9638295,day:10,note:'10:00–19:00（週四延長至 21:00）'},
+{id:'chinatown',n:'唐人街 Chinatown',cat:'food',lat:-37.8120060,lng:144.9668036,day:10,note:'Little Bourke St · 市區晚餐選項'},
 {id:'qvmarket',n:'維多利亞市場 Queen Victoria Market',cat:'sight',lat:-37.8075798,lng:144.956785,day:10,note:'9/3 週四 06:00–15:00（週一、三公休）',links:[['食記','https://www.instagram.com/reel/DE4cxSdP3Xa/'],['Google 地圖','https://maps.app.goo.gl/m29e7EUkn3NKaDMc7']]}
 ];
 const P=id=>PLACES.find(p=>p.id===id);
@@ -454,7 +470,7 @@ const DAYS=[
  {when:'下午',items:[{t:'最晚 15:00 要出發搭渡輪'},{t:'🛥️ 搭渡輪回環形碼頭 15 分鐘'},{t:'16:00 導覽',p:'opera'},{t:'1 小時 / 中文',note:1}]},
  {when:'晚上',items:[{t:'走路 5 分鐘',p:'eastbank'},{t:'有袋鼠肉 · 吃飽搭地鐵回家',note:1}]}]},
 {n:6,date:'8/30',wd:'Sun',title:'路跑！',stay:'Airbnb',slots:[
- {when:'上午',items:[{t:'跑者早餐家裡吃 / 5:00 出門'},{t:'🚆 Wynyard → North Sydney Station'},{t:'6:30 開跑',p:'start'},
+ {when:'上午',items:[{t:'跑者早餐家裡吃 / 5:30 出門'},{t:'🚆 Wynyard → North Sydney Station'},{t:'7:05 抵達 · 8:19 開跑',p:'start'},
   {t:'陪跑團吃早餐',p:'hj'},{t:'或隨便找一家人少的吃',note:1},
   {t:'陪跑團加油處',p:'swans'},{t:'Moore Park 站 / 約 13KM 處',note:1},
   {t:'陪跑團加油處',p:'park'},{t:'從 Swans Block 走過去 / 約 33KM 處',note:1},
@@ -473,10 +489,15 @@ const DAYS=[
  {when:'晚上',items:[{t:'⑤',p:'penguin'},{t:'企鵝中心享用西式簡餐（自費）· 23:30 左右抵達市區',note:1},
   {t:'司機兼導遊小費 AUD5/人，團上現金支付',note:1}]}]},
 {n:9,date:'9/2',wd:'Wed',title:'Harper 朋友帶隊',stay:'ibis Melbourne Central',slots:[
- {when:'上午',items:[{t:'📍Outlet'}]}]},
+ {when:'上午',items:[{t:'早餐',p:'lune'},{t:'或',p:'hectors'},{t:'',p:'block'},{t:'',p:'hosier'},
+  {t:'',p:'flinders'},{t:'',p:'stpauls'}]},
+ {when:'下午',items:[{t:'',p:'ngv'},{t:'',p:'botanic'},{t:'',p:'shrine'},{t:'',p:'dfo'}]},
+ {when:'晚上',items:[{t:'',p:'southbank'},{t:'',p:'crown'}]}]},
 {n:10,date:'9/3',wd:'Thu',title:'Harper 朋友帶隊',stay:'ibis Melbourne Central',slots:[
- {when:'上午',items:[{t:'',p:'qvmarket'},{t:'週四 06:00–15:00 有開市',note:1}]},
- {when:'晚上',items:[{t:'Serena 最晚 5 點回到飯店'},{t:'20:55 飛機'}]}]},
+ {when:'上午',items:[{t:'',p:'qvmarket'},{t:'週四 06:00–15:00 有開市',note:1},{t:'',p:'statelib'}]},
+ {when:'下午',items:[{t:'',p:'stpatricks'},{t:'',p:'royalarcade'},{t:'',p:'gimlet'},
+  {t:'Serena 最晚 5 點回到飯店 · 20:55 飛機',note:1}]},
+ {when:'晚上',items:[{t:'',p:'emporium'},{t:'➔ 市區晚餐，或',p:'chinatown'}]}]},
 {n:11,date:'9/4',wd:'Fri',title:'回家！',slots:[
  {when:'上午',items:[{t:'11:00 check out'},{t:'同時叫 Uber，或原路徑走去搭 Skybus 12:30 班次'}]},
  {when:'下午',items:[{t:'Jetstar｜16:40',p:'avalon'},{t:'18:10 Sydney Airport T2 Domestic · 行李 20 公斤',note:1}]},
@@ -488,7 +509,7 @@ const DAYS=[
 /* ============ 倒數 ============ */
 function fmtCd(ms){if(ms<=0)return null;const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
  return `${d}<small>天</small> ${String(h).padStart(2,'0')}<small>時</small> ${String(m).padStart(2,'0')}<small>分</small>`;}
-function tick(){const dep=new Date('2026-08-25T23:30:00+08:00'),race=new Date('2026-08-30T06:30:00+10:00'),now=Date.now();
+function tick(){const dep=new Date('2026-08-25T23:30:00+08:00'),race=new Date('2026-08-30T08:19:00+10:00'),now=Date.now();
  cd1.innerHTML=fmtCd(dep-now)||'已出發'; cd2.innerHTML=fmtCd(race-now)||'開跑！';}
 tick();setInterval(tick,30000);
 spotCount.textContent=PLACES.length+' 個';
@@ -556,7 +577,7 @@ let members=[{id:'m1',n:'Linda'},{id:'m2',n:'Serena'},{id:'m3',n:'Harper'},{id:'
 const ALL=()=>members.map(m=>m.id);
 const FIVE=['m1','m2','m3','m4','m5'];
 let expenses=[
- {i:'雪梨 Airbnb（8/26–8/30）',cur:'TWD',a:85265,by:'m1',sp:[...FIVE],memo:'Airbnb · 確認碼 HMMKQ4YHFX'},
+ {i:'雪梨 Airbnb（8/26–8/30）',cur:'TWD',a:85265,by:'m1',sp:[...FIVE],memo:'Airbnb'},
  {i:'雪梨塔 SkyFeast Buffet',cur:'TWD',a:11985,by:'m1',sp:[...FIVE],memo:'KKday · 8/23 前免費取消 · 90 分鐘 + 一杯飲品'},
  {i:'藍山 + 費瑟戴爾野生動物園',cur:'TWD',a:19390,by:'m1',sp:[...FIVE],memo:'KKday · 8/24 前免費取消 · 小團 ≤15 人 · 中文導覽 · 含纜車套票 · 小費 AUD5/人/天現場給導遊'},
  {i:'塔龍加動物園門票',cur:'TWD',a:6115,by:'m1',sp:[...FIVE],memo:'KKday · 8/26 前免費取消'},
